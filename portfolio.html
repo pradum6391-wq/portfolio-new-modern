@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pradum Maurya — Web Developer</title>
+<meta name="description" content="Portfolio of Aarav Sharma, Senior Frontend Engineer crafting cinematic, high-performance web experiences.">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+  :root{
+    --bg-0:#07060f;
+    --bg-1:#0f0a1f;
+    --bg-2:#1a0e2e;
+    --rose:#ff4d8d;
+    --rose-soft:#ff8fb3;
+    --violet:#7b5cff;
+    --gold:#ffd166;
+    --ink:#f5f3ff;
+    --muted:#9b95b5;
+    --glass:rgba(255,255,255,0.04);
+    --glass-border:rgba(255,255,255,0.09);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg-0);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  h1,h2,h3,h4,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  ::selection{background:var(--rose);color:#0b0a1a;}
+
+  /* scrollbar */
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg-0);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--rose),var(--violet));border-radius:4px;}
+
+  /* Background canvas layers */
+  #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+  .gradient-field{
+    position:fixed;inset:-10%;
+    z-index:0;
+    background:
+      radial-gradient(40% 35% at 15% 20%, rgba(123,92,255,0.35), transparent 60%),
+      radial-gradient(35% 30% at 85% 15%, rgba(255,77,141,0.28), transparent 60%),
+      radial-gradient(45% 40% at 50% 90%, rgba(255,209,102,0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-2) 100%);
+    filter:blur(40px);
+    animation:fieldShift 22s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes fieldShift{
+    0%{transform:translate3d(0,0,0) scale(1);}
+    50%{transform:translate3d(-2%,1%,0) scale(1.05);}
+    100%{transform:translate3d(2%,-1%,0) scale(1.02);}
+  }
+
+  .noise-overlay{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  section, header, footer{position:relative;z-index:2;}
+
+  /* Glass card */
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+
+  .grain-border{border:1px solid var(--glass-border);}
+
+  /* Glow text */
+  .glow-text{
+    text-shadow:0 0 30px rgba(255,77,141,0.35), 0 0 60px rgba(123,92,255,0.15);
+  }
+
+  .heart-cursor-glow{
+    position:fixed;width:26px;height:26px;border-radius:50%;
+    pointer-events:none;z-index:60;
+    background:radial-gradient(circle, rgba(255,77,141,0.7), transparent 70%);
+    filter:blur(2px);
+    transform:translate(-50%,-50%);
+    transition:opacity .3s ease;
+    mix-blend-mode:screen;
+  }
+
+  /* Nav */
+  .nav-link{position:relative;color:var(--muted);transition:color .3s ease;}
+  .nav-link::after{
+    content:'';position:absolute;left:0;bottom:-4px;width:0%;height:1px;
+    background:linear-gradient(90deg,var(--rose),var(--violet));
+    transition:width .35s ease;
+  }
+  .nav-link:hover{color:var(--ink);}
+  .nav-link:hover::after{width:100%;}
+
+  /* Buttons */
+  .btn-primary{
+    position:relative;overflow:hidden;
+    background:linear-gradient(120deg,var(--rose),var(--violet));
+    color:#0b0715;font-weight:600;
+    box-shadow:0 10px 40px -10px rgba(255,77,141,0.55);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+  }
+  .btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 55px -12px rgba(255,77,141,0.7);}
+  .btn-primary span{position:relative;z-index:2;}
+
+  .btn-outline{
+    border:1px solid var(--glass-border);
+    color:var(--ink);
+    background:rgba(255,255,255,0.02);
+    transition:all .35s ease;
+  }
+  .btn-outline:hover{border-color:var(--rose-soft);background:rgba(255,77,141,0.08);transform:translateY(-3px);}
+
+  /* Reveal on scroll */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.65,.3,1), transform .9s cubic-bezier(.2,.65,.3,1);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+  .reveal-scale{opacity:0;transform:scale(.92);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.3,1);}
+  .reveal-scale.in{opacity:1;transform:scale(1);}
+
+  /* Project card */
+  .project-card{
+    position:relative;
+    background:linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border:1px solid var(--glass-border);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1), border-color .5s ease, box-shadow .5s ease;
+    will-change:transform;
+  }
+  .project-card:hover{
+    border-color:rgba(255,77,141,0.45);
+    box-shadow:0 25px 60px -20px rgba(123,92,255,0.45);
+  }
+  .project-card .glow-edge{
+    position:absolute;inset:-1px;border-radius:inherit;
+    background:linear-gradient(120deg,var(--rose),var(--violet),var(--gold));
+    opacity:0;filter:blur(18px);transition:opacity .5s ease;z-index:-1;
+  }
+  .project-card:hover .glow-edge{opacity:.35;}
+
+  .tag-chip{
+    font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.02em;
+    border:1px solid var(--glass-border);color:var(--rose-soft);
+    background:rgba(255,77,141,0.06);
+  }
+
+  /* Skills marquee */
+  .marquee-track{display:flex;gap:3.5rem;animation:scrollLeft 28s linear infinite;}
+  .marquee-track.reverse{animation:scrollRight 32s linear infinite;}
+  @keyframes scrollLeft{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @keyframes scrollRight{from{transform:translateX(-50%);}to{transform:translateX(0);}}
+
+  /* Resume doc floating */
+  .doc-card{
+    animation:floatDoc 6s ease-in-out infinite;
+    filter:drop-shadow(0 25px 45px rgba(123,92,255,0.35));
+  }
+  @keyframes floatDoc{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-18px) rotate(1.5deg);}
+  }
+
+  /* form inputs */
+  .field-input{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--glass-border);
+    transition:border-color .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .field-input:focus{
+    outline:none;border-color:var(--rose-soft);
+    box-shadow:0 0 0 3px rgba(255,77,141,0.15);
+    background:rgba(255,255,255,0.05);
+  }
+  .field-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.08em;color:var(--muted);}
+
+  /* success check animation */
+  .check-circle{
+    stroke-dasharray:166;stroke-dashoffset:166;
+    animation:circleDraw .6s cubic-bezier(.65,0,.45,1) forwards;
+  }
+  .check-mark{
+    stroke-dasharray:48;stroke-dashoffset:48;
+    animation:checkDraw .4s .5s cubic-bezier(.65,0,.45,1) forwards;
+  }
+  @keyframes circleDraw{to{stroke-dashoffset:0;}}
+  @keyframes checkDraw{to{stroke-dashoffset:0;}}
+
+  /* back to top */
+  #backToTop{transition:all .4s cubic-bezier(.2,.8,.2,1);}
+
+  /* gradient divider line */
+  .gradient-line{
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--rose), var(--violet), var(--gold), transparent);
+    background-size:200% 100%;
+    animation:lineFlow 6s linear infinite;
+  }
+  @keyframes lineFlow{
+    0%{background-position:0% 0;}
+    100%{background-position:200% 0;}
+  }
+
+  .footer-heart{position:absolute;bottom:0;opacity:0;animation:footerFloat linear infinite;}
+  @keyframes footerFloat{
+    0%{transform:translateY(0) scale(0.6);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.4;}
+    100%{transform:translateY(-140px) scale(1);opacity:0;}
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.18em;
+    color:var(--rose-soft);text-transform:uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+  }
+
+  /* Loader */
+  #loader{position:fixed;inset:0;z-index:100;background:var(--bg-0);display:flex;align-items:center;justify-content:center;transition:opacity .6s ease, visibility .6s ease;}
+  #loader.hide{opacity:0;visibility:hidden;}
+  .loader-heart{width:46px;height:46px;position:relative;animation:loaderPulse 1s ease-in-out infinite;}
+  @keyframes loaderPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--rose-soft); outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <svg class="loader-heart" viewBox="0 0 32 29" fill="none">
+    <path d="M23.6 0c-3 0-5.7 1.5-7.6 4-1.9-2.5-4.6-4-7.6-4C3.8 0 0 3.8 0 8.4c0 8.3 12.4 16.5 15.3 18.4.4.3 1 .3 1.4 0C19.6 24.9 32 16.7 32 8.4 32 3.8 28.2 0 23.6 0z" fill="url(#lg)"/>
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="29"><stop stop-color="#ff4d8d"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs>
+  </svg>
+</div>
+
+<!-- Animated background layers -->
+<div class="gradient-field"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="noise-overlay"></div>
+<div class="heart-cursor-glow" id="cursorGlow"></div>
+
+<!-- NAVBAR -->
+<header class="fixed top-0 inset-x-0 z-50">
+  <div class="glass mx-3 mt-3 rounded-2xl md:mx-8 md:mt-4">
+    <nav class="flex items-center justify-between px-5 py-3.5 md:px-8">
+      <a href="#home" class="display text-lg font-semibold tracking-tight flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,var(--rose),var(--violet));box-shadow:0 0 14px var(--rose);"></span>
+        Pradum dev
+      </a>
+      <div class="hidden md:flex items-center gap-8 mono text-sm">
+        <a href="#about" class="nav-link">about</a>
+        <a href="#work" class="nav-link">work</a>
+        <a href="#skills" class="nav-link">skills</a>
+        <a href="#resume" class="nav-link">resume</a>
+        <a href="#contact" class="nav-link">contact</a>
+      </div>
+      <a href="#contact" class="btn-primary hidden md:inline-flex items-center rounded-full px-5 py-2 text-sm"><span>Let's talk</span></a>
+      <button id="menuBtn" class="md:hidden text-ink" aria-label="Open menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+    <div id="mobileMenu" class="hidden md:hidden flex-col px-5 pb-5 gap-4 mono text-sm">
+      <a href="#about" class="nav-link">about</a>
+      <a href="#work" class="nav-link">work</a>
+      <a href="#skills" class="nav-link">skills</a>
+      <a href="#resume" class="nav-link">resume</a>
+      <a href="#contact" class="nav-link">contact</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="home" class="min-h-screen flex items-center px-5 md:px-8 pt-32 pb-20">
+  <div class="max-w-6xl mx-auto w-full grid md:grid-cols-[1.3fr_.7fr] gap-14 items-center">
+    <div>
+      <p class="eyebrow reveal">// Web Developer · available for select projects</p>
+      <h1 class="display font-semibold leading-[0.95] mt-5 glow-text reveal" style="font-size:clamp(2.6rem,7vw,5.2rem);">
+        I build interfaces<br> that feel <span style="background:linear-gradient(120deg,var(--rose),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;">alive.</span>
+      </h1>
+      <p class="text-[var(--muted)] mt-6 max-w-xl text-lg leading-relaxed reveal">
+        I'm Pradum Maurya — I design and build cinematic, high-performance web products for startups and design studios. Motion, detail, and craft are non-negotiable.
+      </p>
+      <div class="flex flex-wrap gap-4 mt-9 reveal">
+        <a href="#work" class="btn-primary rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2"><span>View my work</span></a>
+        <a href="#contact" class="btn-outline rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2">Start a project</a>
+      </div>
+      <div class="flex items-center gap-8 mt-14 reveal">
+        <div><p class="display text-2xl font-semibold">2+</p><p class="mono text-xs text-[var(--muted)] mt-1">projects complete</p></div>
+        <div class="w-px h-10 bg-[var(--glass-border)]"></div>
+        <div><p class="display text-2xl font-semibold">Fresher</p><p class="mono text-xs text-[var(--muted)] mt-1">in production UI</p></div>
+        <div class="w-px h-10 bg-[var(--glass-border)]"></div>
+        <!-- <div><p class="display text-2xl font-semibold">90</p><p class="mono text-xs text-[var(--muted)] mt-1">avg lighthouse score</p></div> -->
+      </div>
+    </div>
+
+    <div class="relative reveal-scale hidden md:block">
+      <div class="relative w-full aspect-[4/5] rounded-[2rem] glass p-3 grain-border">
+        <div class="w-full h-full rounded-[1.6rem] overflow-hidden relative" style="background:linear-gradient(160deg,#1a0e2e,#0f0a1f);">
+          <div class="absolute -inset-10 opacity-70" style="background:radial-gradient(circle at 30% 20%, rgba(255,77,141,0.5), transparent 45%), radial-gradient(circle at 70% 80%, rgba(123,92,255,0.5), transparent 50%);filter:blur(30px);"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <img src="./pm.jpeg" alt="">
+          </div>
+        </div>
+      </div>
+      <!-- <div class="absolute -bottom-6 -left-6 glass rounded-2xl px-5 py-4 grain-border">
+        <p class="mono text-xs text-[var(--muted)]">currently building</p>
+        <p class="text-sm font-medium mt-1">A generative art platform ✦</p>
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="px-5 md:px-8 py-28">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-[.9fr_1.1fr] gap-16 items-start">
+    <div class="reveal">
+      <p class="eyebrow">01 — about</p>
+      <h2 class="display font-semibold mt-4" style="font-size:clamp(1.8rem,3.6vw,2.6rem);">I'm Interested In Web Development, And Building Websites.</h2>
+    </div>
+    <div class="reveal">
+      <!-- <p class="text-[var(--muted)] text-lg leading-relaxed">
+        Over the past seven years I've partnered with founders and design teams to turn ambitious ideas into interfaces people remember. My focus sits at the intersection of engineering rigor and visual craft — pixel-accurate layouts, buttery animation, and code that scales.
+      </p> -->
+      <p class="text-[var(--muted)] text-lg leading-relaxed mt-5">
+        I care about the details most people skip: easing curves, load sequencing, focus states, and the feeling of a page as it responds to you. When I'm not shipping, I'm prototyping generative art and tiny WebGL experiments.
+      </p>
+      <div class="grid grid-cols-2 gap-5 mt-10">
+        <div class="glass rounded-2xl p-5 grain-border">
+          <p class="display text-xl font-semibold" style="color:var(--rose-soft);">Frontend Architecture</p>
+          <p class="text-sm text-[var(--muted)] mt-2">Design systems, performance budgets, component libraries.</p>
+        </div>
+        <!-- <div class="glass rounded-2xl p-5 grain-border">
+          <p class="display text-xl font-semibold" style="color:var(--gold);">Motion & Interaction</p>
+          <p class="text-sm text-[var(--muted)] mt-2">Scroll choreography, micro-interactions, WebGL accents.</p>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS MARQUEE -->
+<section id="skills" class="py-16 border-y border-[var(--glass-border)] overflow-hidden reveal">
+  <div class="marquee-track mono text-2xl md:text-3xl text-[var(--muted)] whitespace-nowrap px-4" id="track1"></div>
+  <div class="marquee-track reverse mono text-2xl md:text-3xl text-[var(--muted)] whitespace-nowrap px-4 mt-6" id="track2"></div>
+</section>
+
+<!-- PROJECTS -->
+<section id="work" class="px-5 md:px-8 py-28">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-end justify-between flex-wrap gap-4 reveal">
+      <div>
+        <p class="eyebrow">02 — selected work</p>
+        <h2 class="display font-semibold mt-4" style="font-size:clamp(1.8rem,3.6vw,2.6rem);">three builds, three problems solved.</h2>
+      </div>
+      <p class="text-[var(--muted)] max-w-sm text-sm">A mix of product design, storefronts, and experimental interfaces — each shipped to production.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-14" id="projectsGrid"></div>
+  </div>
+</section>
+
+<!-- RESUME -->
+<section id="resume" class="px-5 md:px-8 py-28">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+    <div class="reveal order-2 md:order-1">
+      <p class="eyebrow">03 — resume</p>
+      <h2 class="display font-semibold mt-4" style="font-size:clamp(1.8rem,3.6vw,2.6rem);">One year, one page.</h2>
+      <p class="text-[var(--muted)] text-lg leading-relaxed mt-5">
+        A quick overview of my experience, tools, and the teams I've worked with. View it inline or download a copy for later.
+      </p>
+      <div class="flex flex-wrap gap-4 mt-9">
+        <a href="./Pradum-Resume.pdf" id="downloadResume" class="btn-primary rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Download Resume</span>
+        </a>
+        <a href="./Pradum-Resume.pdf" id="viewResume" class="btn-outline rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          View Resume
+        </a>
+      </div>
+      <ul class="mt-10 space-y-3 mono text-sm text-[var(--muted)]">
+        <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--rose)"></span>Fresher Full Stack Developer</li>
+      </ul>
+    </div>
+
+    <div class="relative flex justify-center order-1 md:order-2 reveal-scale">
+      <div class="doc-card glass rounded-2xl w-64 md:w-72 p-6 grain-border relative z-10">
+        <div class="flex items-center justify-between mb-5">
+          <div class="w-9 h-9 rounded-full" style="background:linear-gradient(135deg,var(--rose),var(--violet));"></div>
+          <span class="mono text-[10px] text-[var(--muted)]">PDF · 210KB</span>
+        </div>
+        <div class="h-3 rounded-full bg-white/10 w-3/4 mb-3"></div>
+        <div class="h-2 rounded-full bg-white/5 w-full mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-5/6 mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-2/3 mb-6"></div>
+        <div class="h-2 rounded-full bg-white/5 w-full mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-4/6 mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-3/5 mb-6"></div>
+        <div class="flex gap-2">
+          <span class="tag-chip rounded-full px-2.5 py-1">React</span>
+          <span class="tag-chip rounded-full px-2.5 py-1">Motion</span>
+        </div>
+      </div>
+      <div class="absolute top-10 -left-6 w-56 glass rounded-2xl p-5 grain-border hidden md:block" style="animation:floatDoc 7s ease-in-out infinite 1s;">
+        <div class="h-2 rounded-full bg-white/10 w-2/3 mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-full mb-2"></div>
+        <div class="h-2 rounded-full bg-white/5 w-4/5"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="px-5 md:px-8 py-28">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-14">
+      <p class="eyebrow">04 — contact</p>
+      <h2 class="display font-semibold mt-4" style="font-size:clamp(1.8rem,3.6vw,2.6rem);">Have a project in mind? Let's talk.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-[1fr_1.3fr] gap-8">
+      <div class="reveal space-y-5">
+        <div class="glass rounded-2xl p-6 grain-border flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,77,141,0.12);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--rose-soft)" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 6h20v12H2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div><p class="mono text-xs text-[var(--muted)]">email</p><p class="mt-1">pradum6391@gmail.com</p></div>
+        </div>
+        <div class="glass rounded-2xl p-6 grain-border flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(123,92,255,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.902.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.908.338 1.85.573 2.81.7A2 2 0 0122 16.92z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div><p class="mono text-xs text-[var(--muted)]">phone</p><p class="mt-1">+91 9119673569</p></div>
+        </div>
+        <div class="glass rounded-2xl p-6 grain-border flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,209,102,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div><p class="mono text-xs text-[var(--muted)]">location</p><p class="mt-1">Azamgarh, Uttar Pradesh, India</p></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <a href="https://www.linkedin.com/in/pradum-maurya-902a0b379/" class="glass grain-border rounded-full w-11 h-11 flex items-center justify-center hover:-translate-y-1 transition-transform" aria-label="LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+          </a>
+          <a href="https://github.com/pradum6391-wq" class="glass grain-border rounded-full w-11 h-11 flex items-center justify-center hover:-translate-y-1 transition-transform" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 015.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.07.78 2.16v3.2c0 .3.2.66.79.55A10.52 10.52 0 0023.5 12c0-6.27-5.23-11.5-11.5-11.5z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <form id="contactForm" class="glass rounded-3xl p-7 md:p-9 grain-border reveal relative overflow-hidden">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="field-label" for="name">name</label>
+            <input required id="name" name="name" type="text" placeholder="Your name" class="field-input w-full mt-2 rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="field-label" for="email">email</label>
+            <input required id="email" name="email" type="email" placeholder="you@email.com" class="field-input w-full mt-2 rounded-xl px-4 py-3 text-sm">
+          </div>
+        </div>
+        <div class="mt-5">
+          <label class="field-label" for="subject">subject</label>
+          <input required id="subject" name="subject" type="text" placeholder="Project inquiry" class="field-input w-full mt-2 rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div class="mt-5">
+          <label class="field-label" for="message">message</label>
+          <textarea required id="message" name="message" rows="5" placeholder="Tell me about your project..." class="field-input w-full mt-2 rounded-xl px-4 py-3 text-sm resize-none"></textarea>
+        </div>
+        <button type="submit" id="sendBtn" class="btn-primary rounded-full px-7 py-3.5 text-sm inline-flex items-center gap-2 mt-6">
+          <span id="sendBtnText">Send Message</span>
+        </button>
+
+        <!-- success overlay -->
+        <div id="successOverlay" class="absolute inset-0 hidden items-center justify-center flex-col gap-4" style="background:rgba(10,8,20,0.92);backdrop-filter:blur(6px);">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle class="check-circle" cx="35" cy="35" r="32" fill="none" stroke="url(#cg)" stroke-width="3"/>
+            <path class="check-mark" d="M20 36l10 10 20-22" fill="none" stroke="url(#cg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="cg" x1="0" y1="0" x2="70" y2="70"><stop stop-color="#ff4d8d"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs>
+          </svg>
+          <p class="display font-medium">Message sent!</p>
+          <p class="text-sm text-[var(--muted)]">Thanks for reaching out — I'll reply within a day.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative px-5 md:px-8 pt-20 pb-8 overflow-hidden border-t border-[var(--glass-border)]" id="footerSection">
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8 pb-12">
+      <div>
+        <a href="#home" class="display text-xl font-semibold flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,var(--rose),var(--violet));box-shadow:0 0 14px var(--rose);"></span>
+          Pradum<span style="color:var(--rose-soft)">.</span>dev
+        </a>
+        <p class="text-[var(--muted)] text-sm mt-3 max-w-xs">Full Stack engineering, crafted with care — one interface at a time.</p>
+      </div>
+      <div class="flex flex-wrap gap-x-8 gap-y-3 mono text-sm text-[var(--muted)]">
+        <a href="#about" class="nav-link">about</a>
+        <a href="#work" class="nav-link">work</a>
+        <a href="#skills" class="nav-link">skills</a>
+        <a href="#resume" class="nav-link">resume</a>
+        <a href="#contact" class="nav-link">contact</a>
+      </div>
+      <div class="flex gap-3">
+        <a href="https://www.linkedin.com/in/pradum-maurya-902a0b379/" target="_blank" class="glass grain-border rounded-full w-11 h-11 flex items-center justify-center hover:-translate-y-1 transition-transform" aria-label="LinkedIn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        </a>
+        <a href="https://github.com/pradum6391-wq" target="_blank" class="glass grain-border rounded-full w-11 h-11 flex items-center justify-center hover:-translate-y-1 transition-transform" aria-label="GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 015.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.07.78 2.16v3.2c0 .3.2.66.79.55A10.52 10.52 0 0023.5 12c0-6.27-5.23-11.5-11.5-11.5z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="gradient-line"></div>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-6">
+      <p class="mono text-xs text-[var(--muted)]">© 2026 Pradum Maurya. Built with care, coffee, and a lot of easing curves.</p>
+      <button id="backToTop" class="glass grain-border rounded-full w-11 h-11 flex items-center justify-center hover:-translate-y-1" aria-label="Back to top">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="footerHearts" class="absolute inset-0 pointer-events-none"></div>
+</footer>
+
+<script>
+/* ---------- Loader ---------- */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hide'), 500);
+});
+
+/* ---------- Mobile menu ---------- */
+const menuBtn = document.getElementById('menuBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+menuBtn.addEventListener('click', () => {
+  mobileMenu.classList.toggle('hidden');
+  mobileMenu.classList.toggle('flex');
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('flex');
+}));
+
+/* ---------- Cursor glow ---------- */
+const cursorGlow = document.getElementById('cursorGlow');
+let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+window.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursorGlow.style.left = mouseX + 'px';
+  cursorGlow.style.top = mouseY + 'px';
+});
+window.addEventListener('mouseleave', () => cursorGlow.style.opacity = 0);
+window.addEventListener('mouseenter', () => cursorGlow.style.opacity = 1);
+
+/* ---------- Scroll reveal ---------- */
+const revealEls = document.querySelectorAll('.reveal, .reveal-scale');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 0.08 + 's';
+  io.observe(el);
+});
+
+/* ---------- Back to top ---------- */
+const backToTop = document.getElementById('backToTop');
+backToTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ---------- Skills marquee content ---------- */
+const skills = ['React', 'Html', 'Node.js', 'Tailwind CSS', 'GSAP', 'CSS', 'Bootstrap', 'JQuerry', 'Java Script', 'C#', 'PHP', 'MySql'];
+function buildTrack(el, list) {
+  const html = list.map(s => `<span>${s}</span><span style="color:var(--rose-soft)">✦</span>`).join('');
+  el.innerHTML = html + html; // duplicate for seamless loop
+}
+buildTrack(document.getElementById('track1'), skills);
+buildTrack(document.getElementById('track2'), [...skills].reverse());
+
+/* ---------- Project data & cards ---------- */
+const projects = [
+  {
+    title: 'Portfolio',
+    desc: 'Developed a responsive personal portfolio website using HTML, CSS, and Bootstrap to showcase personal details, education, and contact information.',
+    tags: ['Html', 'CSS', 'Bootstrap'],
+    color: 'linear-gradient(135deg,#ff4d8d,#7b5cff)'
+  },
+  {
+    title: 'Tourism Management',
+    desc: 'Developed a dynamic web-based Tourism Management System using PHP & MySQL to manage tour packages, bookings, and enquiries with an admin dashboard and secure login system.',
+    tags: ['PHP', 'MySQL', 'Bootstrap','JS'],
+    color: 'linear-gradient(135deg,#7b5cff,#ffd166)'
+  },
+  {
+    title: 'Online Class',
+    desc: 'An award-nominated agency site with scroll-driven storytelling and custom WebGL grain shaders.',
+    tags: ['Html', 'CSS', 'JS','C# .Net'],
+    color: 'linear-gradient(135deg,#ffd166,#ff4d8d)'
+  },
+];
+
+const grid = document.getElementById('projectsGrid');
+projects.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'project-card reveal-scale rounded-3xl p-6 flex flex-col';
+  card.style.transitionDelay = (i % 3) * 0.1 + 's';
+  card.innerHTML = `
+    <div class="glow-edge"></div>
+    <div class="w-full aspect-video rounded-2xl mb-5 relative overflow-hidden" style="background:${p.color};">
+      <div class="absolute inset-0 flex items-center justify-center mono text-xs text-white/70">0${i+1}</div>
+    </div>
+    <h3 class="display text-lg font-semibold">${p.title}</h3>
+    <p class="text-sm text-[var(--muted)] mt-2 leading-relaxed flex-1">${p.desc}</p>
+    <div class="flex flex-wrap gap-2 mt-4">${p.tags.map(t => `<span class="tag-chip rounded-full px-2.5 py-1">${t}</span>`).join('')}</div>
+    <a href="#" class="mt-5 inline-flex items-center gap-2 text-sm font-medium" style="color:var(--rose-soft)">
+      View case study
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>`;
+  grid.appendChild(card);
+  io.observe(card);
+});
+
+/* ---------- Resume buttons (demo placeholders) ---------- */
+document.getElementById("downloadResume").addEventListener("click", (e) => {
+  e.preventDefault();
+
+  const link = document.createElement("a");
+  link.href = "Pradum-Resume.pdf";
+  link.download = "Pradum-Resume.pdf";
+  link.click();
+});
+
+document.getElementById("viewResume").addEventListener("click", (e) => {
+  e.preventDefault();
+
+  window.open("Pradum-Resume.pdf", "_blank");
+});
+
+/* ---------- EmailJS contact form ---------- */
+// Replace these with your own EmailJS credentials: https://www.emailjs.com/
+const EMAILJS_PUBLIC_KEY = 'We6G4DJgAqJapuRHi';
+const EMAILJS_SERVICE_ID = 'service_qxuyp95';
+const EMAILJS_TEMPLATE_ID = 'template_erfq28p';
+try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e) {}
+
+const form = document.getElementById('contactForm');
+const sendBtn = document.getElementById('sendBtn');
+const sendBtnText = document.getElementById('sendBtnText');
+const successOverlay = document.getElementById('successOverlay');
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+  sendBtnText.textContent = 'Sending...';
+  sendBtn.style.opacity = '.7';
+
+  const showSuccess = () => {
+    successOverlay.classList.remove('hidden');
+    successOverlay.classList.add('flex');
+    form.reset();
+    sendBtnText.textContent = 'Send Message';
+    sendBtn.style.opacity = '1';
+    setTimeout(() => {
+      successOverlay.classList.add('hidden');
+      successOverlay.classList.remove('flex');
+    }, 3200);
+  };
+
+  if (typeof emailjs !== 'undefined' && EMAILJS_SERVICE_ID !== 'service_qxuyp95') {
+    emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form)
+      .then(showSuccess)
+      .catch(() => {
+        sendBtnText.textContent = 'Send Message';
+        sendBtn.style.opacity = '1';
+        alert('Something went wrong — please try again or email me directly.');
+      });
+  } else {
+    // Demo fallback so the success animation is visible before EmailJS keys are added
+    setTimeout(showSuccess, 900);
+  }
+});
+
+/* ---------- Footer floating hearts ---------- */
+const footerHearts = document.getElementById('footerHearts');
+function makeFooterHeart() {
+  const h = document.createElement('div');
+  h.className = 'footer-heart';
+  const size = 6 + Math.random() * 10;
+  h.style.left = Math.random() * 100 + '%';
+  h.style.width = size + 'px';
+  h.style.height = size + 'px';
+  h.style.borderRadius = '50%';
+  h.style.background = Math.random() > .5 ? 'var(--rose)' : 'var(--violet)';
+  h.style.boxShadow = `0 0 ${size*1.5}px ${Math.random() > .5 ? 'var(--rose)' : 'var(--violet)'}`;
+  h.style.animationDuration = (6 + Math.random() * 6) + 's';
+  footerHearts.appendChild(h);
+  setTimeout(() => h.remove(), 13000);
+}
+setInterval(makeFooterHeart, 500);
+
+/* ================== BACKGROUND CANVAS: hearts + particles ================== */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+function heartPath(ctx, x, y, size) {
+  ctx.beginPath();
+  const s = size;
+  ctx.moveTo(x, y + s * 0.3);
+  ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.3);
+  ctx.bezierCurveTo(x - s, y + s * 0.7, x, y + s, x, y + s * 1.3);
+  ctx.bezierCurveTo(x, y + s, x + s, y + s * 0.7, x + s, y + s * 0.3);
+  ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
+  ctx.closePath();
+}
+
+// Reduce counts on smaller / lower-power screens for performance
+const isSmall = window.innerWidth < 768;
+const HEART_COUNT = isSmall ? 70 : 160;
+const PARTICLE_COUNT = isSmall ? 45 : 90;
+const hue = () => Math.random() > 0.5 ? '255,77,141' : (Math.random() > 0.5 ? '123,92,255' : '255,209,102');
+
+class Heart {
+  constructor() { this.reset(true); }
+  reset(initial) {
+    this.x = Math.random() * W;
+    this.y = initial ? Math.random() * H : H + 20;
+    this.size = 2.5 + Math.random() * 7;
+    this.speed = 0.15 + Math.random() * 0.5;
+    this.drift = (Math.random() - 0.5) * 0.3;
+    this.opacity = 0.08 + Math.random() * 0.35;
+    this.color = hue();
+    this.sway = Math.random() * Math.PI * 2;
+    this.swaySpeed = 0.003 + Math.random() * 0.006;
+  }
+  update() {
+    this.y -= this.speed;
+    this.sway += this.swaySpeed;
+    this.x += Math.sin(this.sway) * 0.25 + this.drift * 0.05;
+    if (this.y < -20) this.reset(false);
+    if (this.x < -20) this.x = W + 20;
+    if (this.x > W + 20) this.x = -20;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.opacity;
+    ctx.shadowColor = `rgba(${this.color},0.9)`;
+    ctx.shadowBlur = this.size * 3;
+    ctx.fillStyle = `rgba(${this.color},1)`;
+    heartPath(ctx, this.x, this.y, this.size);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = 0.6 + Math.random() * 1.6;
+    this.vx = (Math.random() - 0.5) * 0.15;
+    this.vy = (Math.random() - 0.5) * 0.15;
+    this.opacity = 0.15 + Math.random() * 0.35;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    // mouse interaction — gentle repel
+    const dx = this.x - mouseX, dy = this.y - mouseY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 120) {
+      const force = (120 - dist) / 120;
+      this.x += (dx / (dist||1)) * force * 1.6;
+      this.y += (dy / (dist||1)) * force * 1.6;
+    }
+    if (this.x < 0) this.x = W; if (this.x > W) this.x = 0;
+    if (this.y < 0) this.y = H; if (this.y > H) this.y = 0;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = '#f5f3ff';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const hearts = Array.from({length: HEART_COUNT}, () => new Heart());
+const particles = Array.from({length: PARTICLE_COUNT}, () => new Particle());
+
+let rafId;
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  hearts.forEach(h => { h.update(); h.draw(); });
+  rafId = requestAnimationFrame(animate);
+}
+animate();
+
+// Pause animation when tab is hidden (performance)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelAnimationFrame(rafId);
+  else animate();
+});
+</script>
+</body>
+</html>
